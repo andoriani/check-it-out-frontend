@@ -4,6 +4,7 @@ import { AuthButton } from "../components/auth/AuthButton";
 import { AuthField } from "../components/auth/AuthField";
 import { AuthShell } from "../components/auth/AuthShell";
 import { authService } from "../services/authService";
+import { analytics } from "../utils/analytics";
 
 export async function loader() {
 	// If already logged in, redirect to products (only on client)
@@ -44,9 +45,13 @@ export default function RegisterPage() {
 				formData.confirmPassword
 			);
 			authService.saveToken(response.token);
+			analytics.trackRegister(formData.email, formData.name);
+			analytics.setUserId(response.user.id);
 			navigate("/products");
 		} catch (error) {
-			setErrorMessage(error instanceof Error ? error.message : "Registration failed");
+			const errorMsg = error instanceof Error ? error.message : "Registration failed";
+			analytics.trackError("Registration Error", errorMsg);
+			setErrorMessage(errorMsg);
 		} finally {
 			setIsLoading(false);
 		}

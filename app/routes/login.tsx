@@ -4,6 +4,7 @@ import { AuthButton } from "../components/auth/AuthButton";
 import { AuthField } from "../components/auth/AuthField";
 import { AuthShell } from "../components/auth/AuthShell";
 import { authService } from "../services/authService";
+import { analytics } from "../utils/analytics";
 
 export async function loader() {
 	// If already logged in, redirect to products (only on client)
@@ -34,9 +35,13 @@ export default function LoginPage() {
 		try {
 			const response = await authService.login(formData.email, formData.password);
 			authService.saveToken(response.token);
+			analytics.trackLogin(formData.email);
+			analytics.setUserId(response.user.id);
 			navigate("/products");
 		} catch (error) {
-			setErrorMessage(error instanceof Error ? error.message : "Login failed");
+			const errorMsg = error instanceof Error ? error.message : "Login failed";
+			analytics.trackError("Login Error", errorMsg);
+			setErrorMessage(errorMsg);
 		} finally {
 			setIsLoading(false);
 		}

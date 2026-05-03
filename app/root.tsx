@@ -5,10 +5,19 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
+import { useEffect } from "react";
+import ReactGA from "react-ga4";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+
+// Initialize GA
+const gaId = import.meta.env.VITE_GA_ID;
+if (gaId) {
+  ReactGA.initialize(gaId);
+}
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -42,6 +51,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (gaId) {
+      // Track page view
+      ReactGA.send({ hitType: "pageview", page: location.pathname });
+    }
+  }, [location]);
+
   return <Outlet />;
 }
 

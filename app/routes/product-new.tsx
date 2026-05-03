@@ -7,6 +7,7 @@ import { ProductButton } from "../components/product/ProductButton";
 import { ProductField } from "../components/product/ProductField";
 import { ProductShell } from "../components/product/ProductShell";
 import { authService, AuthError } from "../services/authService";
+import { analytics } from "../utils/analytics";
 
 // Use same API base as authService (without /api suffix since we add it in endpoint)
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
@@ -115,13 +116,16 @@ export default function ProductNewPage() {
         setIsSubmitting(false);
         return;
       }
+      analytics.trackCreateProduct(name, price, category);
       navigate("/products");
     } catch (error) {
       if (error instanceof AuthError && error.statusCode === 401) {
         navigate("/login");
         return;
       }
-      setError("Unable to save product at this time. Please try again later.");
+      const errorMsg = error instanceof Error ? error.message : "Unable to save product at this time";
+      analytics.trackError("Create Product Error", errorMsg);
+      setError(errorMsg);
     } finally {
       setIsSubmitting(false);
     }

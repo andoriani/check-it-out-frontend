@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { authService } from "../../services/authService";
+import { analytics } from "../../utils/analytics";
 
 type AppShellProps = {
 	title: string;
@@ -19,6 +20,7 @@ export function AppShell({ title, children }: AppShellProps) {
 	const navigate = useNavigate();
 
 	const handleLogout = () => {
+		analytics.trackLogout();
 		authService.removeToken();
 		navigate("/login");
 	};

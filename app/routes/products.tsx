@@ -4,6 +4,7 @@ import { Link, useLoaderData, redirect, useNavigate } from "react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { ProductCard, type ProductCardItem } from "../components/product/ProductCard";
 import { authService, AuthError } from "../services/authService";
+import { analytics } from "../utils/analytics";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -84,7 +85,8 @@ export default function ProductsPage() {
 				if (isMounted) {
 					setItems(data);
 					setBackendError(undefined);
-						setIsLoading(false);
+					setIsLoading(false);
+					analytics.trackViewProducts(data.length);
 				}
 			} catch (error) {
 				if (error instanceof AuthError && error.statusCode === 401) {

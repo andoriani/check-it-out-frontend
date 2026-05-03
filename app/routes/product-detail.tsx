@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { authService, AuthError } from "../services/authService";
+import { analytics } from "../utils/analytics";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -80,6 +81,7 @@ export default function ProductDetailPage() {
 					setItem(data);
 					setBackendError(null);
 					setIsLoading(false);
+					analytics.trackViewProductDetail(data._id, data.name);
 				}
 			} catch (err) {
 				if (err instanceof AuthError && err.statusCode === 401) {
@@ -175,13 +177,16 @@ export default function ProductDetailPage() {
 				setIsSubmitting(false);
 				return;
 			}
+			analytics.trackUpdateProduct(itemId, name, price);
 			navigate("/products");
 		} catch (err) {
 			if (err instanceof AuthError && err.statusCode === 401) {
 				navigate("/login");
 				return;
 			}
-			setError("Unable to save product at this time. Please try again later.");
+			const errorMsg = err instanceof Error ? err.message : "Unable to save product at this time";
+			analytics.trackError("Update Product Error", errorMsg);
+			setError(errorMsg);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -210,13 +215,16 @@ export default function ProductDetailPage() {
 				setIsSubmitting(false);
 				return;
 			}
+			analytics.trackDeleteProduct(itemId, item?.name || "Unknown Product");
 			navigate("/products");
 		} catch (err) {
 			if (err instanceof AuthError && err.statusCode === 401) {
 				navigate("/login");
 				return;
 			}
-			setError("Unable to delete product at this time. Please try again later.");
+			const errorMsg = err instanceof Error ? err.message : "Unable to delete product at this time";
+			analytics.trackError("Delete Product Error", errorMsg);
+			setError(errorMsg);
 			setIsSubmitting(false);
 		}
 	};
